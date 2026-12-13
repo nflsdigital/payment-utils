@@ -1,0 +1,7 @@
+# For library usage: pip install payment-utils (no third-party dependencies)
+# For the standalone API server: pip install "payment-utils[server,image]"
+# This file is for development convenience only.
+fastapi>=0.115.0
+pydantic>=2.10.0
+python-multipart>=0.0.9
+uvicorn>=0.34.0
