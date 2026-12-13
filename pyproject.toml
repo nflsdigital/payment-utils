@@ -18,6 +18,11 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/nflsdigital/payment-utils"
+Repository = "https://github.com/nflsdigital/payment-utils"
+Issues = "https://github.com/nflsdigital/payment-utils/issues"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",

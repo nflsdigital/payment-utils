@@ -1,5 +1,7 @@
 # payment-utils
 
+**English** | [Português (Brasil)](https://github.com/nflsdigital/payment-utils/blob/main/README.pt-BR.md)
+
 Brazilian payment data parsing and validation — boleto barcode parsing, BRL currency formatting, PIX key validation.
 
 ## Usage
@@ -95,4 +97,4 @@ The image-scanning tests need the system library `libzbar0` (`apt install libzba
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/nflsdigital/payment-utils/blob/main/LICENSE).
