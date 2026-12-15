@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "payment-utils"
-version = "1.3.0"
+version = "1.4.0"
 description = "Brazilian payment data parsing and validation — boleto barcode parsing, BRL currency formatting, PIX key validation"
 readme = "README.md"
 license = "MIT"
@@ -42,6 +42,9 @@ server = [
 image = [
     "opencv-python-headless>=4.10.0",
     "pyzbar>=0.1.9",
+    # PDF input for /boleto/scan (text, then page rendering). The wheels
+    # bundle PDFium, so the Docker image needs no extra system package.
+    "pypdfium2>=4.30",
 ]
 
 [tool.hatch.build.targets.wheel]

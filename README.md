@@ -49,7 +49,7 @@ OpenAPI docs available at `http://localhost:8000/docs`.
 | `payment_utils.boleto` | Barcode parsing: LD conversion, due date/amount extraction, bank identification, check digit validation. Handles both bank and convenio (utility) boletos. |
 | `payment_utils.currency` | BRL currency parsing (`"1.234,56"` → `Decimal`), formatting (`Decimal` → `"R$ 1.234,56"`), barcode normalization. |
 | `payment_utils.pix` | PIX key validation: CPF, CNPJ (with check digits), phone, email, EVP/UUID. |
-| `payment_utils.scan` | Image-based barcode scanning using pyzbar + OpenCV. Requires `pip install payment-utils[image]`. |
+| `payment_utils.scan` | Reads a boleto from an image (pyzbar + OpenCV) or a PDF (pypdfium2: the typed line in the text first, then the barcode on the rendered pages). Requires `pip install payment-utils[image]`. |
 
 ## API Endpoints
 
@@ -58,7 +58,7 @@ OpenAPI docs available at `http://localhost:8000/docs`.
 | Endpoint | Description |
 |----------|-------------|
 | `POST /boleto/parse` | Parse a barcode string and extract amount, due date, bank info, check digit validity |
-| `POST /boleto/scan-base64` | Scan a base64-encoded image for a boleto barcode and return parsed data (JSON body, MCP-friendly) |
+| `POST /boleto/scan-base64` | Scan a base64-encoded image or PDF for a boleto and return parsed data (JSON body, MCP-friendly) |
 | `POST /boleto/scan` | Same as above but accepts multipart file upload (internal, for direct HTTP clients) |
 | `POST /boleto/validate` | Validate barcode format and check digit without full parsing |
 

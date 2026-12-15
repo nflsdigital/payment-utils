@@ -49,7 +49,7 @@ Documentação OpenAPI em `http://localhost:8000/docs`.
 | `payment_utils.boleto` | Código de barras: conversão da linha digitável, extração de vencimento e valor, identificação do banco e validação do dígito verificador. Aceita boletos bancários e de convênio (concessionárias e tributos). |
 | `payment_utils.currency` | Leitura de valores em reais (`"1.234,56"` → `Decimal`), formatação (`Decimal` → `"R$ 1.234,56"`) e normalização do código de barras. |
 | `payment_utils.pix` | Validação de chave PIX: CPF e CNPJ (com dígitos verificadores), telefone, e-mail e chave aleatória (EVP/UUID). |
-| `payment_utils.scan` | Leitura do código de barras a partir de imagem, com pyzbar e OpenCV. Requer `pip install payment-utils[image]`. |
+| `payment_utils.scan` | Leitura de boleto a partir de imagem (pyzbar e OpenCV) ou de PDF (pypdfium2: primeiro a linha digitável no texto, depois o código de barras nas páginas renderizadas). Requer `pip install payment-utils[image]`. |
 
 ## Endpoints da API
 
@@ -58,7 +58,7 @@ Documentação OpenAPI em `http://localhost:8000/docs`.
 | Endpoint | Descrição |
 |----------|-----------|
 | `POST /boleto/parse` | Lê um código de barras e devolve valor, vencimento, banco e validade do dígito verificador |
-| `POST /boleto/scan-base64` | Procura o código de barras de um boleto numa imagem em base64 e devolve os dados lidos (corpo JSON, adequado a MCP) |
+| `POST /boleto/scan-base64` | Procura um boleto numa imagem ou num PDF em base64 e devolve os dados lidos (corpo JSON, adequado a MCP) |
 | `POST /boleto/scan` | O mesmo, mas recebendo o arquivo por upload multipart (interno, para clientes HTTP diretos) |
 | `POST /boleto/validate` | Valida o formato e o dígito verificador, sem a leitura completa |
 

@@ -6,6 +6,7 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -18,7 +19,7 @@ from payment_utils.boleto import (
     validate_check_digit,
 )
 from payment_utils.currency import format_brl, normalize_barcode, parse, quantize
-from payment_utils.scan import scan_barcode
+from payment_utils.scan import MultipleBoletos, PdfPasswordProtected, is_pdf, scan_document
 from payment_utils.pix import validate_key
 
 ENVIRONMENT = os.getenv("ENV", "production")
@@ -253,6 +254,38 @@ def _build_parse_response(normalized: str) -> BoletoParseResponse:
     )
 
 
+def _scan_upload(contents: bytes):
+    """Scan a picture or a PDF and answer like /boleto/parse.
+
+    A picture with no barcode keeps the plain 400 it always had. A PDF adds a
+    ``code`` next to ``detail`` so a caller can tell the cases apart:
+    NO_BARCODE, PDF_PASSWORD, MULTIPLE_BOLETOS.
+    """
+    pdf = is_pdf(contents)
+    try:
+        result = scan_document(contents)
+    except PdfPasswordProtected:
+        return JSONResponse(
+            status_code=400,
+            content={"detail": "The PDF is password-protected", "code": "PDF_PASSWORD"},
+        )
+    except MultipleBoletos as exc:
+        return JSONResponse(
+            status_code=400,
+            content={"detail": f"The PDF holds {exc.count} different boletos", "code": "MULTIPLE_BOLETOS"},
+        )
+
+    if result is None:
+        if pdf:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "No boleto found in PDF", "code": "NO_BARCODE"},
+            )
+        raise HTTPException(status_code=400, detail="No barcode found in image")
+
+    return _build_parse_response(result.barcode)
+
+
 # ── Boleto endpoints ─────────────────────────────────────────────────────────
 
 
@@ -315,9 +348,13 @@ def validate_boleto(req: BarcodeRequest):
     "/boleto/scan",
     operation_id="scan_boleto",
     tags=["boleto", "internal"],
-    summary="Scan a boleto barcode from an image",
+    summary="Scan a boleto from an image or a PDF",
     description=(
-        "Upload an image containing a boleto barcode. The image is scanned "
+        "Upload an image or a PDF containing a boleto. A PDF is searched for "
+        "the typed line (linha digitável) in its text, with check digits "
+        "verified, and falls back to decoding the barcode from the rendered "
+        "pages; a password-protected PDF or one with several different "
+        "boletos is refused with a `code`. The image is scanned "
         "for ITF (Interleaved 2 of 5) barcodes. If the barcode is not found "
         "in the original orientation, a 90-degree rotation is attempted. "
         "Returns the same parsed data as /boleto/parse."
@@ -327,12 +364,7 @@ def validate_boleto(req: BarcodeRequest):
 )
 async def scan_boleto(image: UploadFile = File(..., description="Image file containing a boleto barcode")):
     contents = await image.read()
-    result = scan_barcode(contents)
-
-    if result is None:
-        raise HTTPException(status_code=400, detail="No barcode found in image")
-
-    return _build_parse_response(result.barcode)
+    return _scan_upload(contents)
 
 
 @app.post(
@@ -356,12 +388,7 @@ def scan_boleto_base64(req: BoletoScanBase64Request):
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid base64 encoding")
 
-    result = scan_barcode(image_bytes)
-
-    if result is None:
-        raise HTTPException(status_code=400, detail="No barcode found in image")
-
-    return _build_parse_response(result.barcode)
+    return _scan_upload(image_bytes)
 
 
 # ── Currency endpoints ───────────────────────────────────────────────────────
